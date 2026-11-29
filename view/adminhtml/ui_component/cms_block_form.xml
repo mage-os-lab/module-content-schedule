@@ -2,7 +2,8 @@
 <form xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
     <fieldset name="general">
-        <field name="publish_at" sortOrder="11" formElement="date">
+        <field name="publish_at" sortOrder="11" formElement="date"
+               component="MageOS_ContentSchedule/js/form/element/schedule-date">
             <argument name="data" xsi:type="array">
                 <item name="config" xsi:type="array">
                     <item name="source" xsi:type="string">block</item>
@@ -24,7 +25,8 @@
                 </date>
             </formElements>
         </field>
-        <field name="unpublish_at" sortOrder="12" formElement="date">
+        <field name="unpublish_at" sortOrder="12" formElement="date"
+               component="MageOS_ContentSchedule/js/form/element/schedule-date">
             <argument name="data" xsi:type="array">
                 <item name="config" xsi:type="array">
                     <item name="source" xsi:type="string">block</item>

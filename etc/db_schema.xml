@@ -5,10 +5,24 @@
         <column xsi:type="datetime" name="publish_at" nullable="true" comment="Enable at (UTC)"/>
         <column xsi:type="datetime" name="unpublish_at" nullable="true" comment="Disable at (UTC)"/>
         <column xsi:type="varchar" name="redirect_to" length="255" nullable="true" comment="301 target when disabled"/>
+        <!-- One index per date: the cron filters "publish_at <= now OR unpublish_at <= now" (index merge) -->
+        <index referenceId="CMS_PAGE_PUBLISH_AT" indexType="btree">
+            <column name="publish_at"/>
+        </index>
+        <index referenceId="CMS_PAGE_UNPUBLISH_AT" indexType="btree">
+            <column name="unpublish_at"/>
+        </index>
     </table>
     <table name="cms_block">
         <column xsi:type="datetime" name="publish_at" nullable="true" comment="Enable at (UTC)"/>
         <column xsi:type="datetime" name="unpublish_at" nullable="true" comment="Disable at (UTC)"/>
+        <!-- One index per date: the cron filters "publish_at <= now OR unpublish_at <= now" (index merge) -->
+        <index referenceId="CMS_BLOCK_PUBLISH_AT" indexType="btree">
+            <column name="publish_at"/>
+        </index>
+        <index referenceId="CMS_BLOCK_UNPUBLISH_AT" indexType="btree">
+            <column name="unpublish_at"/>
+        </index>
     </table>
     <table name="mageos_content_schedule_log" resource="default" engine="innodb" comment="Content schedule log">
         <column xsi:type="int" name="log_id" unsigned="true" nullable="false" identity="true" comment="Log ID"/>

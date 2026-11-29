@@ -3,10 +3,10 @@ declare(strict_types=1);
 
 namespace MageOS\ContentSchedule\Test\Unit;
 
+use MageOS\ContentSchedule\Exception\InvalidScheduleException;
 use MageOS\ContentSchedule\Observer\NormalizeDates;
 use Magento\Framework\DataObject;
 use Magento\Framework\Event\Observer;
-use Magento\Framework\Exception\LocalizedException;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,9 +34,37 @@ class NormalizeDatesTest extends TestCase
     {
         $page = new DataObject(['publish_at' => 'not a date']);
 
-        $this->expectException(LocalizedException::class);
+        $this->expectException(InvalidScheduleException::class);
 
         (new NormalizeDates())->execute(new Observer(['object' => $page]));
+    }
+
+    /**
+     * An "Unpublish at" earlier than "Publish at" is kept: taken offline on the 1st, back online on the 5th.
+     */
+    public function testUnpublishBeforePublishIsKept(): void
+    {
+        $page = new DataObject(['publish_at' => '2026-12-05T08:00:00Z', 'unpublish_at' => '2026-12-01T08:00:00Z']);
+
+        (new NormalizeDates())->execute(new Observer(['object' => $page]));
+
+        $this->assertSame('2026-12-01 08:00:00', $page->getData('unpublish_at'));
+        $this->assertSame('2026-12-05 08:00:00', $page->getData('publish_at'));
+    }
+
+    /**
+     * Equal dates, or only one of them, are accepted.
+     */
+    public function testEqualOrSingleDatesAreAccepted(): void
+    {
+        $page = new DataObject(['publish_at' => '2026-12-01T08:00:00Z', 'unpublish_at' => '2026-12-01T08:00:00Z']);
+        $block = new DataObject(['publish_at' => null, 'unpublish_at' => '2026-12-01T08:00:00Z']);
+
+        (new NormalizeDates())->execute(new Observer(['object' => $page]));
+        (new NormalizeDates())->execute(new Observer(['object' => $block]));
+
+        $this->assertSame('2026-12-01 08:00:00', $page->getData('unpublish_at'));
+        $this->assertSame('2026-12-01 08:00:00', $block->getData('unpublish_at'));
     }
 
     /**

@@ -4,12 +4,20 @@
             "publish_at": true,
             "unpublish_at": true,
             "redirect_to": true
+        },
+        "index": {
+            "CMS_PAGE_PUBLISH_AT": true,
+            "CMS_PAGE_UNPUBLISH_AT": true
         }
     },
     "cms_block": {
         "column": {
             "publish_at": true,
             "unpublish_at": true
+        },
+        "index": {
+            "CMS_BLOCK_PUBLISH_AT": true,
+            "CMS_BLOCK_UNPUBLISH_AT": true
         }
     },
     "mageos_content_schedule_log": {

@@ -6,7 +6,7 @@ namespace MageOS\ContentSchedule\Model;
 use DateTimeImmutable;
 use DateTimeZone;
 use Exception;
-use Magento\Framework\Exception\LocalizedException;
+use MageOS\ContentSchedule\Exception\InvalidScheduleException;
 use Magento\Framework\Stdlib\DateTime\TimezoneInterface;
 
 /**
@@ -27,7 +27,7 @@ class ScheduleDate
      * @param string $value
      * @param \Stringable|string $label The field, for the error message
      * @return string|null
-     * @throws LocalizedException When the value is not a date
+     * @throws InvalidScheduleException When the value is not a date
      */
     public function toUtc(string $value, \Stringable|string $label): ?string
     {
@@ -38,7 +38,7 @@ class ScheduleDate
         try {
             $date = new DateTimeImmutable($value, new DateTimeZone($this->timezone->getConfigTimezone()));
         } catch (Exception) {
-            throw new LocalizedException(__('"%1" is not a valid date for "%2".', $value, $label));
+            throw new InvalidScheduleException(__('"%1" is not a valid date for "%2".', $value, $label));
         }
         return $date->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
     }

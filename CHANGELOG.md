@@ -2,6 +2,18 @@
 
 All notable changes to this module are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- A date typed in *Publish at* or *Unpublish at* that is not a date is shown in error on the field and blocks the save, instead of being emptied and the schedule silently cleared.
+- A value refused on save of a CMS page (date, *Redirect when disabled*) is no longer written to `var/log/system.log` as a CRITICAL error with its trace: it is only shown to the admin user.
+- The every-minute job no longer scans the whole CMS page and block tables: *Publish at* and *Unpublish at* are indexed.
+
+### Changed
+
+- README: the code of each cron job, and the settings the daily reminder needs (off by default: the reminder job then runs in success without sending anything).
+
 ## [1.3.0] - 2026-11-28
 
 Pages and blocks can be scheduled in bulk, every date applied is logged in the admin, and *Scheduled Content* becomes a grid with filters and paging.
