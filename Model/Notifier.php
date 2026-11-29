@@ -24,7 +24,6 @@ class Notifier
     private const FLAG = 'mageos_content_schedule_failures';
     private const REMINDED = 'mageos_content_schedule_reminded';
     private const UNSENT = 'mageos_content_schedule_unsent';
-    // ponytail: the oldest unsent changes are dropped past this; they stay in the Content Schedule Log
     private const MAX_UNSENT = 100;
 
     /**
