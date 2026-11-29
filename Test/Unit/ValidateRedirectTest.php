@@ -3,10 +3,10 @@ declare(strict_types=1);
 
 namespace MageOS\ContentSchedule\Test\Unit;
 
+use MageOS\ContentSchedule\Exception\InvalidScheduleException;
 use MageOS\ContentSchedule\Observer\ValidateRedirect;
 use Magento\Framework\DataObject;
 use Magento\Framework\Event\Observer;
-use Magento\Framework\Exception\LocalizedException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -39,7 +39,7 @@ class ValidateRedirectTest extends TestCase
     #[DataProvider('invalidTargets')]
     public function testInvalidTargetIsRefused(string $value): void
     {
-        $this->expectException(LocalizedException::class);
+        $this->expectException(InvalidScheduleException::class);
 
         (new ValidateRedirect())->execute(new Observer(['object' => new DataObject(['redirect_to' => $value])]));
     }
@@ -51,7 +51,7 @@ class ValidateRedirectTest extends TestCase
     {
         $page = new DataObject(['identifier' => 'summer-sale', 'redirect_to' => '/Summer-Sale/']);
 
-        $this->expectException(LocalizedException::class);
+        $this->expectException(InvalidScheduleException::class);
 
         (new ValidateRedirect())->execute(new Observer(['object' => $page]));
     }

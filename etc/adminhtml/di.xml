@@ -5,6 +5,10 @@
         <plugin name="mageos_content_schedule_redirect_field"
                 type="MageOS\ContentSchedule\Plugin\HideRedirectField"/>
     </type>
+    <type name="Magento\Framework\Message\ManagerInterface">
+        <plugin name="mageos_content_schedule_invalid_schedule"
+                type="MageOS\ContentSchedule\Plugin\ShowInvalidScheduleAsError"/>
+    </type>
     <virtualType name="MageOS\ContentSchedule\Ui\DataProvider\Upcoming"
                  type="MageOS\ContentSchedule\Ui\DataProvider\Listing">
         <arguments>

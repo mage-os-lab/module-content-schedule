@@ -5,7 +5,8 @@
 Adds *Publish at* and *Unpublish at* date-time fields to CMS pages and CMS blocks.
 
 - A cron job runs every minute. When a date is reached, the page or block is enabled or disabled, and the date is cleared, so a later manual change is never overridden. If both dates have passed (cron was down), the later one decides.
-- Dates are entered in the admin time zone and stored in UTC. Saving a page or block with a date already past shows a warning: it is applied at the next cron run. A value that is not a date is refused.
+- Dates are entered in the admin time zone and stored in UTC. Saving a page or block with a date already past shows a warning: it is applied at the next cron run. A value that is not a date is shown in error on the field and blocks the save.
+- The two dates can come in either order. *Unpublish at* earlier than *Publish at* takes a page or block offline for a while: unpublished on the first date, published again on the second (for a page, choose *Temporary (302)* as *Redirect Type* if it redirects meanwhile).
 - The CMS page and block grids show *Publish at* and *Unpublish at* columns, with date-range filters, and two mass actions: *Schedule* sets the same *Publish at* and/or *Unpublish at* on the selected items (a date left empty keeps each item's own), *Cancel schedule* clears both dates.
 - *Content > Elements > Scheduled Content* is a grid of every date still to apply, one row per date, soonest first, with filters (date range, action, type, title, identifier, status), paging and an *Edit* link to each page or block.
 - *Content > Elements > Content Schedule Log* is a grid of every date applied: when, run by the cron job or the command line, which page or block, publish or unpublish, and the result with the error message. A page or block that keeps failing is logged when it starts failing, not at every run. Entries are deleted after *Keep Log For (Days)*.
@@ -54,6 +55,14 @@ The options are under *Stores > Configuration > General > Content Management > C
 | Reminder E-mail Template | Content Schedule Reminder | Can be overridden under *Marketing > Email Templates*. |
 | Keep Log For (Days) | 90 | Every night at 3:30, entries of *Content Schedule Log* older than this are deleted. 0 keeps them forever. |
 
+### Cron jobs
+
+| Job code | Schedule | What it does |
+|---|---|---|
+| `mageos_content_schedule_apply` | Every minute | Applies the dates reached, logs them, sends the summary e-mail if it is on. |
+| `mageos_content_schedule_remind` | Every hour | Sends the daily reminder once a day, from 7:00. Does nothing, and still ends in success, while *E-mail a Daily Reminder* is off (the default), *E-mail a Summary* is off or *Send To* is empty. |
+| `mageos_content_schedule_clean_log` | 3:30 every night | Deletes the log entries older than *Keep Log For (Days)*. |
+
 The *Scheduled Content* page uses its own ACL resource, *Content > Elements > Scheduled Content*, and the log its own, *Content > Elements > Content Schedule Log*. Both list pages only to roles allowed to manage CMS pages, and blocks only to roles allowed to manage CMS blocks. The *Schedule* and *Cancel schedule* mass actions use the same ACL resources as the core mass actions of each grid.
 
 ## Getting started
@@ -75,7 +84,7 @@ The *Scheduled Content* page uses its own ACL resource, *Content > Elements > Sc
 - **Nothing happens**: Magento cron must run (`bin/magento cron:run` every minute from the system crontab). Check `cron_schedule` for `mageos_content_schedule_apply`. `bin/magento content-schedule:run` applies the due dates without waiting for cron; pages or blocks that cannot be saved are logged.
 - **The redirect does not happen**: check that *Redirect Disabled Pages* is on and the page is disabled. A target that is the requested URL itself is never followed (it would loop): the page stays a 404.
 - **A republished page still redirects**: the browser remembered a permanent redirect. Set *Redirect Type* to *Temporary (302)* for the next times; nothing on the server can clear a visitor's browser. A 404 served from the full page cache before the target was set stays until that cache entry expires: flush the full page cache.
-- **No summary or reminder e-mail**: check *Send To*, and that e-mail sending is enabled (*Stores > Configuration > Advanced > System > Mail Sending Settings*). A failed send is logged. A page or block that cannot be saved is e-mailed once, then only logged (`var/log/system.log`, every minute) until it is fixed. The reminder leaves at 7:00, or at the first hour it can be sent, and lists nothing already due. The e-mails are written in the locale of the default scope (*Stores > Configuration > General > General > Locale Options*).
+- **No summary or reminder e-mail**: check *Send To*, and that e-mail sending is enabled (*Stores > Configuration > Advanced > System > Mail Sending Settings*). A failed send is logged. A page or block that cannot be saved is e-mailed once, then only logged (`var/log/system.log`, every minute) until it is fixed. The reminder needs three settings, all off or empty by default: *E-mail a Summary* = Yes, *Send To*, and *E-mail a Daily Reminder* = Yes; without them `mageos_content_schedule_remind` runs in success and sends nothing. It leaves once a day, at 7:00 or at the first hourly run after the settings are saved, and lists the dates of the 24 hours from that moment, nothing already due. When there is none at that moment, nothing is sent that day, even if a date is added later in the day. The e-mails are written in the locale of the default scope (*Stores > Configuration > General > General > Locale Options*).
 - **What happened to a page?** *Content > Elements > Content Schedule Log* shows each date applied and each failure, with its message; filter on the title or ID.
 - **Page still served as before**: the full page cache is cleaned for the changed page or block; if you use Varnish, check that purging works.
 
