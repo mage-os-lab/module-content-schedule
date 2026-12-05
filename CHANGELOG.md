@@ -14,6 +14,10 @@ All notable changes to this module are documented here. The format follows [Keep
 
 - README: the code of each cron job, and the settings the daily reminder needs (off by default: the reminder job then runs in success without sending anything).
 
+### Compatibility
+
+- CI runs on Mage-OS 4.0.0 instead of 3.6.0: the module still installs on Mage-OS 3.6 and Magento Open Source 2.4.9, but is no longer tested there. PHP 8.3 to 8.5, as before. Development tools: PHPUnit 12 or 13.4 depending on the PHP version, Magento Coding Standard 42, phpstan-magento 0.45, check-extension actions 9.1.0.
+
 ## [1.3.0] - 2026-11-28
 
 Pages and blocks can be scheduled in bulk, every date applied is logged in the admin, and *Scheduled Content* becomes a grid with filters and paging.
