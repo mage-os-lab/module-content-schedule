@@ -15,7 +15,7 @@ jobs:
       matrix: ${{ steps.supported.outputs.matrix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: graycoreio/github-actions-magento2/supported-version@13aa73f0fe99ee77cfed9d791c8149d3bbc7fc1d # v9.1.0
+      - uses: graycoreio/github-actions-magento2/supported-version@3e92cb2ac7fdaef21b308c1d9ad122fa05aa8a70 # v9.2.0
         id: supported
         with:
           project: mage-os
