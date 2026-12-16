@@ -2,7 +2,11 @@
 
 All notable changes to this module are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.3.1] - 2026-12-16
+
+Invalid dates are refused with an error instead of clearing the schedule, and the every-minute job reads an index.
+
+Upgrade: the update adds indexes for *Publish at* and *Unpublish at* to the CMS page and block tables.
 
 ### Fixed
 
