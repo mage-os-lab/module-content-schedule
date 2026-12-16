@@ -42,8 +42,9 @@ class EditLink extends Column
     {
         $name = (string) $this->getData('name');
         foreach ($dataSource['data']['items'] ?? [] as $i => $item) {
-            [$route, $param] = self::ROUTES[$item['entity_type'] ?? ''] ?? [null, null];
-            if ($route !== null) {
+            $target = self::ROUTES[$item['entity_type'] ?? ''] ?? null;
+            if ($target !== null) {
+                [$route, $param] = $target;
                 $dataSource['data']['items'][$i][$name] = [
                     'edit' => [
                         'href' => $this->url->getUrl($route, [$param => $item['entity_id']]),
