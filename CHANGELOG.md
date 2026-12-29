@@ -2,7 +2,11 @@
 
 All notable changes to this module are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.3.1] - 2026-12-29
+
+Invalid dates are refused with an error instead of clearing the schedule, and the every-minute job reads an index.
+
+Upgrade: the update adds indexes for *Publish at* and *Unpublish at* to the CMS page and block tables.
 
 ### Fixed
 
@@ -16,7 +20,7 @@ All notable changes to this module are documented here. The format follows [Keep
 
 ### Compatibility
 
-- CI runs on Mage-OS 4.0.0 instead of 3.6.0: the module still installs on Mage-OS 3.6 and Magento Open Source 2.4.9, but is no longer tested there. PHP 8.3 to 8.5, as before. Development tools: PHPUnit 12 or 13.4 depending on the PHP version, Magento Coding Standard 42, phpstan-magento 0.45, check-extension actions 9.1.0.
+- CI runs on Mage-OS 4.2.0 instead of 3.6.0: the module still installs on Mage-OS 3.6 and Magento Open Source 2.4.9, but is no longer tested there. PHP 8.3 to 8.5, as before. Development tools: PHPUnit 12 or 13.4 depending on the PHP version, Magento Coding Standard 42, phpstan-magento 0.45, check-extension actions 10.0.1.
 
 ## [1.3.0] - 2026-11-28
 
