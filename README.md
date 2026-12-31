@@ -45,7 +45,7 @@ The options are under *Stores > Configuration > General > Content Management > C
 
 | Setting | Default | Effect |
 |---|---|---|
-| Redirect Disabled Pages | No | Adds *Redirect when disabled* to the CMS page form. While a page is disabled and has a target, its URL redirects to that target, in the store views the page belongs to: a path of the store (`summer-sale`) or a full `http(s)://` URL; anything else, and the page's own URL key, is refused on save. |
+| Redirect Disabled Pages | No | Adds *Redirect when disabled* to the CMS page form. While a page is disabled and has a target, its URL redirects to that target, in the store views the page belongs to: a path of the store (`summer-sale`) or a full `http(s)://` URL; anything else, and the page's own URL key, is refused on save. The visitor's query string is kept when the target is on the store. |
 | Redirect Type | Permanent (301) | Permanent (301) or Temporary (302). Browsers and search engines remember a 301, so a page that is published again later can stay redirected for visitors who saw it: choose 302 for pages that come back. |
 | E-mail a Summary | No | After each cron run that changes something, one e-mail lists the pages and blocks published, unpublished or not saved. A page or block that keeps failing is tried again every minute, but e-mailed once; it is e-mailed again if it fails after having worked. Changes whose e-mail could not be sent (mail server down) are added to the next e-mail (the last 100 at most; all are in the log). |
 | Send To | — | Comma-separated addresses. |

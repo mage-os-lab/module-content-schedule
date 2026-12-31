@@ -26,6 +26,9 @@ class RedirectDisabledPageTest extends TestCase
     /** @var int|null Status given to the redirect result */
     private ?int $status = null;
 
+    /** @var string|null URL given to the redirect result */
+    private ?string $location = null;
+
     /**
      * The redirect is a 301 unless the configuration asks for a 302.
      *
@@ -39,6 +42,39 @@ class RedirectDisabledPageTest extends TestCase
 
         $this->assertInstanceOf(Redirect::class, $result);
         $this->assertSame($expected, $this->status);
+    }
+
+    /**
+     * The visitor's query string is kept on a target of the store, not sent to another site.
+     *
+     * @param string $target
+     * @param array<string,string> $query
+     * @param string $expected
+     */
+    #[DataProvider('queries')]
+    public function testQueryStringIsKeptOnTheStore(string $target, array $query, string $expected): void
+    {
+        $this->redirect($target, '/old-page', null, $query);
+
+        $this->assertSame($expected, $this->location);
+    }
+
+    /**
+     * Target, query string of the visitor, and URL redirected to.
+     *
+     * @return array<string,array{string,array<string,string>,string}>
+     */
+    public static function queries(): array
+    {
+        $new = 'https://shop.test/new';
+        return [
+            'none' => ['new', [], $new],
+            'path' => ['new', ['utm_source' => 'a b', 'gclid' => '1'], $new . '?utm_source=a%20b&gclid=1'],
+            'own parameter wins' => ['new?a=1', ['a' => '2', 'b' => '3'], $new . '?a=1&b=3'],
+            'fragment' => ['new#top', ['b' => '3'], $new . '?b=3#top'],
+            'full url of the store' => ['https://SHOP.test/new', ['b' => '3'], 'https://SHOP.test/new?b=3'],
+            'another site' => ['https://other.test/new', ['b' => '3'], 'https://other.test/new'],
+        ];
     }
 
     /**
@@ -85,10 +121,15 @@ class RedirectDisabledPageTest extends TestCase
      * @param string $target The page's "Redirect when disabled"
      * @param string $requestedPath Path asked by the visitor, before the URL rewrite
      * @param string|null $code The configured redirect type
+     * @param array<string,string> $query Query string asked by the visitor
      * @return object
      */
-    private function redirect(string $target, string $requestedPath, ?string $code): object
-    {
+    private function redirect(
+        string $target,
+        string $requestedPath,
+        ?string $code,
+        array $query = ['utm' => '1']
+    ): object {
         $config = $this->createStub(ScopeConfigInterface::class);
         $config->method('isSetFlag')->willReturn(true);
         $config->method('getValue')->willReturn($code);
@@ -100,7 +141,10 @@ class RedirectDisabledPageTest extends TestCase
         $pages = $this->createStub(PageRepositoryInterface::class);
         $pages->method('getById')->willReturn($page);
         $redirect = $this->createStub(Redirect::class);
-        $redirect->method('setUrl')->willReturnSelf();
+        $redirect->method('setUrl')->willReturnCallback(function (string $url) use ($redirect) {
+            $this->location = $url;
+            return $redirect;
+        });
         $redirect->method('setHttpResponseCode')->willReturnCallback(function (int $status) use ($redirect) {
             $this->status = $status;
             return $redirect;
@@ -117,6 +161,7 @@ class RedirectDisabledPageTest extends TestCase
         $request = $this->createStub(Http::class);
         $request->method('getParam')->willReturn('5');
         $request->method('getOriginalPathInfo')->willReturn($requestedPath);
+        $request->method('getQueryValue')->willReturn($query);
         return (new RedirectDisabledPage($config, $pages, $factory, $url, $stores, $request))
             ->afterExecute($this->createStub(View::class), $this->createStub(Forward::class));
     }

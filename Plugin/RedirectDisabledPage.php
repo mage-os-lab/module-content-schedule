@@ -50,7 +50,8 @@ class RedirectDisabledPage
      *
      * A target starting with http:// or https:// is used as is; anything else is a path of the current store.
      * A target that is the requested path or URL itself would loop, so it keeps the 404. The status is 301 unless
-     * the configuration says 302.
+     * the configuration says 302. The visitor's query string (campaign parameters, for example) is kept on a target
+     * of the store, and never sent to another site.
      * forward() has already queued the "noroute" dispatch on the request, so the request is marked dispatched.
      *
      * @param View $subject
@@ -88,10 +89,47 @@ class RedirectDisabledPage
         if ($path($target) === $path($requested)) {
             return $result;
         }
+        if (!$isUrl || $this->isOwnUrl($url)) {
+            $url = $this->withQuery($url, (array) $request->getQueryValue());
+        }
         $request->setDispatched(true);
         /** @var Redirect $redirect */
         $redirect = $this->redirectFactory->create();
         return $redirect->setUrl($url)
             ->setHttpResponseCode((int) $this->config->getValue(self::CONFIG_PATH_CODE) === 302 ? 302 : 301);
+    }
+
+    /**
+     * Whether the URL is on the host of the current store.
+     *
+     * @param string $url
+     */
+    private function isOwnUrl(string $url): bool
+    {
+        $host = fn (string $url): string => preg_match('#^https?://([^/?\#]+)#i', $url, $match)
+            ? strtolower($match[1])
+            : '';
+        return $host($url) !== '' && $host($url) === $host($this->url->getUrl('', ['_direct' => '']));
+    }
+
+    /**
+     * Add the visitor's query string to a URL, before its fragment; a parameter the URL already has is kept.
+     *
+     * @param string $url
+     * @param array<int|string, mixed> $query
+     */
+    private function withQuery(string $url, array $query): string
+    {
+        [$url, $fragment] = explode('#', $url, 2) + [1 => ''];
+        $own = explode('?', $url, 2)[1] ?? '';
+        foreach (explode('&', $own) as $parameter) {
+            // "a[]=1" and "a%5B0%5D=1" are both parameter "a"
+            unset($query[explode('[', urldecode(explode('=', $parameter)[0]))[0]]);
+        }
+        $added = http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+        if ($added !== '') {
+            $url = rtrim($url, '?&') . ($own === '' ? '?' : '&') . $added;
+        }
+        return $url . ($fragment === '' ? '' : '#' . $fragment);
     }
 }
